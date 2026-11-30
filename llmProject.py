@@ -20,7 +20,7 @@ def healHp(value):
     """
     global hp
     hp += int(value)
-    return str(hp)
+    return "Player hp is: " + str(hp)
 def loseHp(value):
     """
     Player takes damage and loses hp and returns their new hp.
@@ -28,17 +28,17 @@ def loseHp(value):
     """
     global hp
     hp -= int(value)
-    return str(hp)
+    return "Player hp is: " + str(hp)
 def getHp():
     """
     Get the player's hp as a string."
     """
-    return str(hp)
+    return "Player hp is: " + str(hp)
 def getInventory():
     """
     Get the player's inventory
     """
-    return inventory
+    return "Player inventory is: " + str(inventory)
 def addToInventory(item):
     """
     Add an item to the players inventory
@@ -46,7 +46,7 @@ def addToInventory(item):
     """
     global inventory
     inventory.append(item)
-    return inventory
+    return "Player inventory is: " + str(inventory)
 def removeFromInventory(item):
     """
     Remove an item from players inventory
@@ -55,12 +55,12 @@ def removeFromInventory(item):
     global inventory
     if("item" in inventory):
         inventory.remove(item)
-        return inventory
+        return "Player inventory is: " + str(inventory)
     else:
         return item + " not found in Inventory. Make sure item string is exact: " + str(inventory)
 def playerDies():
     """
-    Kills the player, so only run when the player dies. This will terminate the session.
+    Kills the player, so run when the player dies. This will terminate the session.
     """
     global isAlive
     isAlive = False
@@ -97,7 +97,7 @@ except:
     pass
 
 #initial LLM setup
-systemRole = "You are a story narrator game master for a choose your own story adventure game. Do not keep track of game state as you are not authority, use tool calls to modify states and values whenever possible."
+systemRole = "You are a story narrator game master for a choose your own story adventure game. Look at available tool calls and use them when applicable to control the game state yourself."
 memory = [{'role': 'system', 'content': systemRole + systemScenerio + playerPersona + "\nNext, start off the adventure with a message to the player."}]
 
 response = ollama.chat(
