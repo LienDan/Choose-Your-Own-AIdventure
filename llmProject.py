@@ -1,23 +1,10 @@
 import ollama
 import json
 
+#game state
 hp = 10
 inventory = []
 isAlive = True
-
-#settings and options
-model="qwen3.5:4b"
-options = {}
-contextSize = 16384
-contextUsed = 0
-try:
-    with open("settings.json", "r") as file:
-        settings = json.load(file)
-        model = settings["model"]
-        options = settings["options"]
-        contextSize = settings["options"]["num_ctx"]
-except:
-    pass
 
 #LLM tool call functions
 def debug():
@@ -78,7 +65,6 @@ def playerDies():
     global isAlive
     isAlive = False
     print("YOU HAVE DIED!")
-
 tools = [
     healHp, loseHp, getHp, getInventory, addToInventory, removeFromInventory, playerDies, debug
 ]
@@ -93,9 +79,26 @@ funcMap = {
     "playerDies": playerDies
 }
 
+#settings and options
+model="qwen3.5:4b"
+options = {}
+contextSize = 16384
+contextUsed = 0
+systemScenerio = ""
+try:
+    with open("settings.json", "r") as file:
+        settings = json.load(file)
+        model = settings["model"]
+        options = settings["options"]
+        contextSize = settings["options"]["num_ctx"]
+        systemScenerio = "\nThe adventure scenerio is: " + settings["scenerio"] if "scenerio" in settings else ""
+        playerPersona = "\nThe player persona and details is: " + settings["persona"] if "persona" in settings else ""
+except:
+    pass
+
 #initial LLM setup
-systemRole = "You are a story narrator game master for a choose your own story adventure game. Next, start off the adventure with a message to the player."
-memory = [{'role': 'system', 'content': systemRole}]
+systemRole = "You are a story narrator game master for a choose your own story adventure game. Do not keep track of game state as you are not authority, use tool calls to modify states and values whenever possible."
+memory = [{'role': 'system', 'content': systemRole + systemScenerio + playerPersona + "\nNext, start off the adventure with a message to the player."}]
 
 response = ollama.chat(
     model=model,
@@ -128,6 +131,7 @@ while(isAlive):
         'role': 'assistant',
         'content': response['message']['content']
     })
+    print("~~~~~LLM thoughts~~~~~\n" + response['message']['thinking'] + "~~~~~~~~~~~~~~~~~~~~~~")
     print("---------------------------------\n" + response['message']['content'])
 
     #handle tool calls
@@ -153,7 +157,7 @@ while(isAlive):
             'role': 'assistant',
             'content': response['message']['content']
         })
-
+        print("~~~~~LLM thoughts~~~~~\n" + response['message']['thinking'] + "\n~~~~~~~~~~~~~~~~~~~~~~")
         print(response['message']['content'])
 
     #handle context management by checking how much context is used up, and if over 90% is used, we summarize the entire convo to reduce context

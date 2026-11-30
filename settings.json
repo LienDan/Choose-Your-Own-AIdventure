@@ -2,6 +2,10 @@
     "model": "qwen3.5:4b",
 
     "options":{
-        "num_ctx": 4000
-    }
+        "num_ctx": 16384
+    },
+
+    "scenerio":"Cyberpunk",
+
+    "persona": "Experienced mercenary with cyberware"
 }
