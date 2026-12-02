@@ -131,7 +131,7 @@ while(isAlive):
         'role': 'assistant',
         'content': response['message']['content']
     })
-    print("~~~~~LLM thoughts~~~~~\n" + response['message']['thinking'] + "~~~~~~~~~~~~~~~~~~~~~~")
+    print("~~~~~LLM thoughts~~~~~\n" + response['message']['thinking'] + "\n~~~~~~~~~~~~~~~~~~~~~~")
     print("---------------------------------\n" + response['message']['content'])
 
     #handle tool calls
