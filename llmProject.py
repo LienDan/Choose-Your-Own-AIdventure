@@ -16,7 +16,7 @@ def debug():
 def healHp(value):
     """
     Player takes damage and loses hp and returns their new hp.
-    Arg: Heal value
+    Arg: Heal value as an int
     """
     global hp
     hp += int(value)
@@ -24,7 +24,7 @@ def healHp(value):
 def loseHp(value):
     """
     Player takes damage and loses hp and returns their new hp.
-    Arg: Amount of hp lost
+    Arg: Amount of hp lost as an int
     """
     global hp
     hp -= int(value)
@@ -140,7 +140,11 @@ while(isAlive):
         for tc in response.message.tool_calls:
             if tc.function.name in funcMap:
                 print(f"Calling {tc.function.name} with arguments {tc.function.arguments}")
-                result = funcMap[tc.function.name](**tc.function.arguments)
+                #try except for tool calls as the LLM sometimes passes a invalid function input
+                try:
+                    result = funcMap[tc.function.name](**tc.function.arguments)
+                except Exception as e:
+                    result = f"ERROR: Tool call failed: {str(e)}\nPlease check the function name, arguments, and expected value types, then try again."
                 print(f"Result: {result}")
 
                 # add the tool result to the messages
